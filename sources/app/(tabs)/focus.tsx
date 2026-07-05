@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sceneImages } from '@/data/assets';
 import { focusTemplates, sceneById, type FocusTemplate, type TimerMode } from '@/data/catalog';
@@ -10,7 +11,13 @@ import { Card, Chip, PageHeader, PrimaryButton, ProgressRing, SceneHero, Screen,
 
 function FocusScreen() {
   const { state, dispatch, addRecord } = useTide();
-  const [template, setTemplate] = useState<FocusTemplate>(focusTemplates[0]);
+  const params = useLocalSearchParams<{ template?: string; seed?: string }>();
+  const requestedTemplateId = typeof params.template === 'string' ? params.template : undefined;
+  const requestedSeed = typeof params.seed === 'string' ? params.seed : undefined;
+  const appliedQuickEntryRef = useRef<string | undefined>(requestedSeed);
+  const [template, setTemplate] = useState<FocusTemplate>(() => (
+    focusTemplates.find((item) => item.id === requestedTemplateId) || focusTemplates[0]
+  ));
   const [minutes, setMinutes] = useState(template.minutes || 30);
   const [mode, setMode] = useState<TimerMode>(template.mode);
   const [intent, setIntent] = useState('只完成当前这一件事');
@@ -38,6 +45,19 @@ function FocusScreen() {
     mode,
     onComplete: commitRecord,
   });
+
+  useEffect(() => {
+    if (!requestedSeed || appliedQuickEntryRef.current === requestedSeed) return;
+    if (!requestedTemplateId) return;
+    const nextTemplate = focusTemplates.find((item) => item.id === requestedTemplateId);
+    if (!nextTemplate) return;
+    appliedQuickEntryRef.current = requestedSeed;
+    setTemplate(nextTemplate);
+    setMode(nextTemplate.mode);
+    setMinutes(nextTemplate.minutes || 30);
+    recordedRef.current = false;
+    timer.reset();
+  }, [requestedTemplateId, requestedSeed]);
 
   const displayTime = mode === 'countup'
     ? formatDuration(timer.elapsedSeconds)
@@ -226,4 +246,3 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 });
-

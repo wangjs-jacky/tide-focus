@@ -203,9 +203,20 @@ export type ExperienceCard = {
   icon: string;
   minutes?: number;
   kind?: PracticeKind;
+  templateId?: string;
 };
 
 export const momentSuggestions: ExperienceCard[] = [
+  {
+    id: 'pomodoro-focus',
+    title: '25 分钟专注',
+    subtitle: '倒计时 + 环境声，完成后写入统计',
+    sceneId: 'rain',
+    icon: 'clock',
+    minutes: 25,
+    kind: 'focus',
+    templateId: 'pomodoro',
+  },
   {
     id: 'sleep-check',
     title: '睡眠监测',

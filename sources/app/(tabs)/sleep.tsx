@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
 import React, { memo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { sceneImages } from '@/data/assets';
@@ -8,6 +9,7 @@ import {
   DarkShelfScreen,
   GlassPill,
   MediaShelf,
+  MiniPlayer,
   RecentRow,
   SectionHeader,
   ToolCard,
@@ -15,9 +17,10 @@ import {
 } from '@/components/experience';
 
 function SleepScreen() {
-  const { dispatch } = useTide();
+  const { state, dispatch } = useTide();
   const [activeCategory, setActiveCategory] = useState(sleepCategories[0].id);
   const [activeTab, setActiveTab] = useState<'recent' | 'favorite'>('recent');
+  const currentScene = sceneById(state.preferences.selectedSceneId);
 
   const startItem = (item: ExperienceCard) => {
     const scene = sceneById(item.sceneId);
@@ -77,6 +80,13 @@ function SleepScreen() {
           <RecentRow key={item.id} item={item} onPress={() => startItem(item)} />
         ))}
       </View>
+
+      <MiniPlayer
+        sceneId={currentScene.id}
+        playing={state.audio.enabled}
+        onToggle={() => dispatch({ type: 'setAudioEnabled', enabled: !state.audio.enabled })}
+        onMenu={() => router.push('/sounds')}
+      />
     </DarkShelfScreen>
   );
 }

@@ -316,9 +316,11 @@ export function MiniPlayer({
       <Pressable accessibilityRole="button" style={experienceStyles.playerButton} onPress={onToggle}>
         <SoftIcon name={playing ? 'pause' : 'play'} size={25} />
       </Pressable>
-      <Pressable accessibilityRole="button" style={experienceStyles.playerButtonQuiet} onPress={onMenu}>
-        <SoftIcon name="list" size={22} />
-      </Pressable>
+      {onMenu ? (
+        <Pressable accessibilityRole="button" style={experienceStyles.playerButtonQuiet} onPress={onMenu}>
+          <SoftIcon name="list" size={22} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }

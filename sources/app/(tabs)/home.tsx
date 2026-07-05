@@ -43,7 +43,10 @@ function HomeScreen() {
     const next = sceneById(item.sceneId);
     dispatch({ type: 'setSelectedScene', sceneId: next.id, layers: next.layers });
     dispatch({ type: 'setAudioEnabled', enabled: true });
-    if (item.kind === 'meditation') router.push('/meditate');
+    if (item.kind === 'focus') {
+      router.push({ pathname: '/focus', params: { template: item.templateId || item.id, seed: String(Date.now()) } });
+    }
+    else if (item.kind === 'meditation') router.push('/meditate');
     else if (item.kind === 'sleep') router.push('/sleep');
     else router.push('/sounds');
   };
@@ -102,10 +105,16 @@ function HomeScreen() {
         <View style={styles.topActions}>
           <Pressable
             accessibilityRole="button"
-            style={styles.actionPill}
+            style={styles.iconButton}
             onPress={() => dispatch({ type: 'setAudioEnabled', enabled: !state.audio.enabled })}
           >
             <SoftIcon name={state.audio.enabled ? 'volume-high-outline' : 'volume-mute-outline'} size={23} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            style={styles.iconButton}
+            onPress={() => router.push('/sounds')}
+          >
             <SoftIcon name="grid-outline" size={22} />
           </Pressable>
           <Pressable accessibilityRole="button" style={styles.profile} onPress={() => setVersionOpen(true)}>
@@ -284,14 +293,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  actionPill: {
-    minWidth: 112,
+  iconButton: {
+    width: 50,
     height: 50,
     borderRadius: 25,
-    paddingHorizontal: 18,
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.13)',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: experienceColors.hairline,

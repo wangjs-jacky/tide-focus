@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sceneImages } from '@/data/assets';
@@ -7,6 +8,7 @@ import {
   GlassPill,
   ImmersiveScreen,
   MediaShelf,
+  MiniPlayer,
   RecentRow,
   SceneCard,
   SectionHeader,
@@ -15,8 +17,9 @@ import {
 } from '@/components/experience';
 
 function MeditateScreen() {
-  const { dispatch } = useTide();
+  const { state, dispatch } = useTide();
   const [topic, setTopic] = useState(meditationTopics[0].id);
+  const currentScene = sceneById(state.preferences.selectedSceneId);
 
   const startItem = (item: ExperienceCard) => {
     const scene = sceneById(item.sceneId);
@@ -67,6 +70,13 @@ function MeditateScreen() {
           <SectionHeader title="最近练习" />
           <RecentRow item={{ ...meditationCards[0], title: '5 分钟呼吸', subtitle: '5 分钟 · 初学' }} onPress={() => startItem(meditationCards[0])} trailing="ellipsis-vertical" />
         </View>
+
+        <MiniPlayer
+          sceneId={currentScene.id}
+          playing={state.audio.enabled}
+          onToggle={() => dispatch({ type: 'setAudioEnabled', enabled: !state.audio.enabled })}
+          onMenu={() => router.push('/sounds')}
+        />
       </View>
     </ImmersiveScreen>
   );
