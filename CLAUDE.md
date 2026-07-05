@@ -56,8 +56,18 @@ endpoint becomes unsuitable.
 - Keep user-visible app text in Chinese for the first release.
 - Use local persistence first; avoid server state unless explicitly required.
 - External costs must remain near zero: OSS object storage and FC invocation
-reuse are acceptable; paid databases, queues, or third-party subscriptions are
-not.
+  reuse are acceptable; paid databases, queues, or third-party subscriptions are
+  not.
 - Do not commit APKs or native build outputs.
 - Do not start Expo dev servers or emulators unless explicitly requested.
 
+<!-- ob-index:start -->
+## Obsidian Index
+
+> 索引路径：`/Users/jacky/jacky-github/jacky-obsidian/wiki/projects/tide-focus/index.md`
+
+| 文件 | 主题 | 何时读取 |
+| --- | --- | --- |
+| `architecture-and-release.md` | 架构、功能边界、OTA/Release 设计 | 改动 App 架构、OTA 或发布流程前 |
+| `verification-2026-07-06.md` | 本次 APK 与 OTA 验收记录 | 复核发布结果、排查安装/更新问题时 |
+<!-- ob-index:end -->
