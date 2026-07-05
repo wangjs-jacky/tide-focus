@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { memo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';

@@ -1,10 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sceneImages } from '@/data/assets';
 import { scenes } from '@/data/catalog';
 import { useTide } from '@/state/AppState';
-import { GlassPill, ImmersiveScreen, MediaShelf, experienceColors } from './experience';
+import { GlassPill, ImmersiveScreen, MediaShelf, SoftIcon, experienceColors } from './experience';
 
 export function OnboardingGate({ children }: { children: React.ReactNode }) {
   const { state, dispatch } = useTide();
@@ -83,14 +82,14 @@ function GoalButton({
   active,
   onPress,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: string;
   label: string;
   active: boolean;
   onPress: () => void;
 }) {
   return (
     <Pressable style={[styles.goalButton, active && styles.goalButtonActive]} onPress={onPress}>
-      <Ionicons name={icon} size={24} color={active ? experienceColors.activeText : experienceColors.ink} />
+      <SoftIcon name={icon} size={23} color={active ? experienceColors.activeText : experienceColors.ink} />
       <Text style={[styles.goalText, active && styles.goalTextActive]}>{label}</Text>
     </Pressable>
   );

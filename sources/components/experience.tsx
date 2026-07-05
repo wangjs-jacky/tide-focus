@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import {
@@ -17,29 +17,71 @@ import { sceneImages } from '@/data/assets';
 import { sceneById, type ExperienceCard, type SceneId } from '@/data/catalog';
 
 export const experienceColors = {
-  pageDark: '#070B0F',
-  pageSoft: '#101814',
-  ink: '#F7F8F5',
-  muted: 'rgba(247,248,245,0.68)',
-  faint: 'rgba(247,248,245,0.42)',
-  glass: 'rgba(255,255,255,0.12)',
+  pageDark: '#050707',
+  pageSoft: '#0D1212',
+  ink: '#FBFAF2',
+  muted: 'rgba(251,250,242,0.72)',
+  faint: 'rgba(251,250,242,0.44)',
+  hairline: 'rgba(251,250,242,0.16)',
+  glass: 'rgba(255,255,255,0.10)',
   glassStrong: 'rgba(255,255,255,0.18)',
-  glassDark: 'rgba(8,12,16,0.62)',
-  line: 'rgba(255,255,255,0.18)',
+  glassDark: 'rgba(5,8,9,0.58)',
+  line: 'rgba(255,255,255,0.20)',
   lineSoft: 'rgba(255,255,255,0.10)',
-  amber: '#E5B76A',
-  sage: '#A7B99D',
-  sea: '#9CB7C7',
-  active: '#EEF4EE',
-  activeText: '#111820',
+  amber: '#D9B27A',
+  sage: '#B8C7AD',
+  sea: '#A7C2CB',
+  active: '#F4F2EA',
+  activeText: '#0B1112',
 };
 
-type IconName = keyof typeof Ionicons.glyphMap;
+type IconName = keyof typeof Feather.glyphMap;
+
+const iconAliases: Record<string, IconName> = {
+  'body-outline': 'user',
+  'book-outline': 'book-open',
+  'cloud-outline': 'cloud',
+  'document-text-outline': 'file-text',
+  'ellipse-outline': 'circle',
+  'flower-outline': 'aperture',
+  'grid-outline': 'grid',
+  'leaf-outline': 'feather',
+  'list': 'list',
+  'moon-outline': 'moon',
+  'pause': 'pause',
+  'play': 'play',
+  'pulse-outline': 'activity',
+  'radio-button-on-outline': 'circle',
+  'radio-outline': 'radio',
+  'rainy-outline': 'cloud-rain',
+  'star': 'star',
+  'trail-sign-outline': 'navigation',
+  'volume-high-outline': 'volume-2',
+  'volume-mute-outline': 'volume-x',
+  'water-outline': 'droplet',
+};
+
+export function resolveExperienceIcon(icon?: string): IconName {
+  if (!icon) return 'circle';
+  return iconAliases[icon] || ((icon in Feather.glyphMap ? icon : 'circle') as IconName);
+}
+
+export function SoftIcon({
+  name,
+  size = 24,
+  color = experienceColors.ink,
+}: {
+  name?: string;
+  size?: number;
+  color?: string;
+}) {
+  return <Feather name={resolveExperienceIcon(name)} size={size} color={color} />;
+}
 
 export function ImmersiveScreen({
   background,
   children,
-  overlay = ['rgba(3,8,14,0.08)', 'rgba(3,8,14,0.50)', 'rgba(3,8,14,0.90)'],
+  overlay = ['rgba(5,8,10,0.02)', 'rgba(5,8,10,0.26)', 'rgba(5,8,10,0.82)'],
   contentStyle,
 }: {
   background: ImageSourcePropType;
@@ -110,8 +152,8 @@ export function GlassPill({
       ]}
     >
       {icon ? (
-        <Ionicons
-          name={icon as IconName}
+        <Feather
+          name={resolveExperienceIcon(icon)}
           size={compact ? 16 : 20}
           color={active ? experienceColors.activeText : experienceColors.ink}
         />
@@ -164,7 +206,7 @@ export function SuggestionCard({
       style={({ pressed }) => [experienceStyles.suggestionCard, pressed && experienceStyles.pressed]}
     >
       <View style={experienceStyles.roundIcon}>
-        <Ionicons name={item.icon as IconName} size={32} color={experienceColors.ink} />
+        <SoftIcon name={item.icon} size={31} />
       </View>
       <Text style={experienceStyles.suggestionTitle}>{item.title}</Text>
     </Pressable>
@@ -186,7 +228,7 @@ export function ToolCard({
     >
       <Image source={sceneImages[item.sceneId]} style={experienceStyles.toolImage} resizeMode="cover" />
       <LinearGradient colors={['rgba(0,0,0,0.08)', 'rgba(0,0,0,0.74)']} style={StyleSheet.absoluteFill} />
-      <Ionicons name={item.icon as IconName} size={27} color={experienceColors.ink} />
+      <SoftIcon name={item.icon} size={25} />
       <View>
         <Text style={experienceStyles.toolTitle}>{item.title}</Text>
         <Text style={experienceStyles.toolSubtitle}>{item.subtitle}</Text>
@@ -217,7 +259,7 @@ export function SceneCard({
         <Text style={experienceStyles.sceneSubtitle}>{item.subtitle}</Text>
       </View>
       <View style={experienceStyles.playBadge}>
-        <Ionicons name="play" size={18} color={experienceColors.ink} />
+        <SoftIcon name="play" size={18} />
       </View>
     </Pressable>
   );
@@ -230,7 +272,7 @@ export function RecentRow({
 }: {
   item: ExperienceCard;
   onPress?: () => void;
-  trailing?: IconName | 'menu';
+  trailing?: IconName | 'menu' | 'ellipsis-vertical';
 }) {
   return (
     <Pressable
@@ -244,7 +286,7 @@ export function RecentRow({
         <Text style={experienceStyles.recentSubtitle}>{item.subtitle}</Text>
       </View>
       <View style={experienceStyles.rowAction}>
-        <Ionicons name={trailing === 'menu' ? 'ellipsis-vertical' : trailing} size={20} color={experienceColors.ink} />
+        <SoftIcon name={trailing === 'menu' || trailing === 'ellipsis-vertical' ? 'more-vertical' : trailing} size={20} />
       </View>
     </Pressable>
   );
@@ -272,10 +314,10 @@ export function MiniPlayer({
         </View>
       </View>
       <Pressable accessibilityRole="button" style={experienceStyles.playerButton} onPress={onToggle}>
-        <Ionicons name={playing ? 'pause' : 'play'} size={26} color={experienceColors.ink} />
+        <SoftIcon name={playing ? 'pause' : 'play'} size={25} />
       </Pressable>
       <Pressable accessibilityRole="button" style={experienceStyles.playerButtonQuiet} onPress={onMenu}>
-        <Ionicons name="list" size={24} color={experienceColors.ink} />
+        <SoftIcon name="list" size={22} />
       </Pressable>
     </View>
   );
@@ -304,8 +346,8 @@ export const experienceStyles = StyleSheet.create({
   immersiveContent: {
     minHeight: '100%',
     paddingHorizontal: 24,
-    paddingTop: 28,
-    paddingBottom: 126,
+    paddingTop: 20,
+    paddingBottom: 132,
   },
   darkContent: {
     paddingHorizontal: 18,
@@ -314,19 +356,19 @@ export const experienceStyles = StyleSheet.create({
     gap: 20,
   },
   pill: {
-    minHeight: 52,
-    paddingHorizontal: 22,
-    borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.10)',
+    minHeight: 50,
+    paddingHorizontal: 19,
+    borderRadius: 25,
+    backgroundColor: 'rgba(255,255,255,0.11)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: experienceColors.line,
+    borderColor: experienceColors.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
   },
   pillCompact: {
-    minHeight: 44,
-    paddingHorizontal: 16,
+    minHeight: 42,
+    paddingHorizontal: 15,
   },
   pillActive: {
     backgroundColor: experienceColors.active,
@@ -334,8 +376,8 @@ export const experienceStyles = StyleSheet.create({
   },
   pillText: {
     color: experienceColors.ink,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
   },
   pillTextActive: {
     color: experienceColors.activeText,
@@ -352,8 +394,8 @@ export const experienceStyles = StyleSheet.create({
   },
   sectionTitle: {
     color: experienceColors.ink,
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 22,
+    lineHeight: 28,
     fontWeight: '900',
   },
   sectionAction: {
@@ -366,30 +408,30 @@ export const experienceStyles = StyleSheet.create({
     paddingRight: 26,
   },
   suggestionCard: {
-    width: 150,
-    height: 150,
+    width: 156,
+    height: 142,
     borderRadius: 30,
-    borderWidth: 1,
-    borderColor: experienceColors.line,
-    backgroundColor: 'rgba(255,255,255,0.13)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.hairline,
+    backgroundColor: 'rgba(255,255,255,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
+    gap: 14,
   },
   roundIcon: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.09)',
+    backgroundColor: 'rgba(255,255,255,0.10)',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: experienceColors.line,
   },
   suggestionTitle: {
     color: experienceColors.ink,
     fontSize: 18,
-    fontWeight: '900',
+    fontWeight: '800',
   },
   toolCard: {
     width: 190,
@@ -466,15 +508,15 @@ export const experienceStyles = StyleSheet.create({
     borderColor: experienceColors.line,
   },
   recentRow: {
-    minHeight: 92,
-    borderRadius: 24,
+    minHeight: 96,
+    borderRadius: 28,
     padding: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: experienceColors.lineSoft,
-    backgroundColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: 'rgba(8,13,15,0.58)',
   },
   recentThumb: {
     width: 96,
@@ -496,12 +538,12 @@ export const experienceStyles = StyleSheet.create({
     fontWeight: '700',
   },
   rowAction: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.10)',
+    backgroundColor: 'rgba(255,255,255,0.12)',
   },
   miniPlayer: {
     minHeight: 94,

@@ -1,0 +1,1 @@
+Premium mobile app background image for nighttime relaxation. A small low campfire ember glow in deep dark surroundings, warm amber light fading into black-brown night, cinematic close photography, soft smoke haze, calm not dramatic, elegant negative space for UI, no people, no text, no logos, no icons, no cartoon style. 9:16 portrait composition.

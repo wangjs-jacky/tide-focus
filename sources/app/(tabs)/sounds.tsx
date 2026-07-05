@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import React, { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sceneById, sleepRecents, soundCategories, soundscapeCards, type ExperienceCard } from '@/data/catalog';
@@ -11,6 +10,7 @@ import {
   RecentRow,
   SceneCard,
   SectionHeader,
+  SoftIcon,
   experienceColors,
 } from '@/components/experience';
 
@@ -31,7 +31,7 @@ function SoundsScreen() {
 
       <Pressable accessibilityRole="search" style={styles.search}>
         <Text style={styles.searchText}>搜索海浪、雨声、故事</Text>
-        <Ionicons name="search" size={25} color={experienceColors.faint} />
+        <SoftIcon name="search" size={23} color={experienceColors.faint} />
       </Pressable>
 
       <MediaShelf>

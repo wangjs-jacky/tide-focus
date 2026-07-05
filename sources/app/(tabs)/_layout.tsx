@@ -1,13 +1,14 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { experienceColors } from '@/components/experience';
 
 const tabs = {
-  home: ['首页', 'home-outline'],
-  sleep: ['睡眠', 'moon-outline'],
-  meditate: ['冥想', 'leaf-outline'],
-  sounds: ['声音', 'pulse-outline'],
+  home: ['首页', 'home'],
+  sleep: ['睡眠', 'moon'],
+  meditate: ['冥想', 'feather'],
+  sounds: ['声音', 'activity'],
 } as const;
 
 export default function TabsLayout() {
@@ -21,17 +22,17 @@ export default function TabsLayout() {
           tabBarInactiveTintColor: 'rgba(247,248,245,0.48)',
           tabBarStyle: {
             position: 'absolute',
-            left: 16,
-            right: 16,
-            bottom: 10,
-            height: 84,
-            paddingTop: 10,
-            paddingBottom: 16,
+            left: 14,
+            right: 14,
+            bottom: 14,
+            height: 78,
+            paddingTop: 9,
+            paddingBottom: 13,
             borderTopWidth: 0,
-            borderRadius: 32,
-            backgroundColor: 'rgba(11,13,15,0.86)',
-            borderWidth: 1,
-            borderColor: 'rgba(255,255,255,0.12)',
+            borderRadius: 30,
+            backgroundColor: 'rgba(5,8,10,0.82)',
+            borderWidth: StyleSheet.hairlineWidth,
+            borderColor: 'rgba(255,255,255,0.16)',
             elevation: 0,
           },
           tabBarLabelStyle: {
@@ -44,7 +45,7 @@ export default function TabsLayout() {
           },
           title: item?.[0] || route.name,
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name={(item?.[1] || 'ellipse-outline') as keyof typeof Ionicons.glyphMap} size={size + 2} color={color} />
+            <Feather name={(item?.[1] || 'circle') as keyof typeof Feather.glyphMap} size={size + 1} color={color} />
           ),
         };
       }}

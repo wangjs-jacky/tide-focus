@@ -1,0 +1,1 @@
+Premium mobile app background image for a sleep and focus app. Quiet rainy window at night, soft raindrops on glass, blurred warm reading lamp inside, cool slate blue outside, shallow depth of field, cinematic natural photography, very calm and refined, negative space for UI, no text, no logos, no people, no icons, no borders, no artificial patterns. 9:16 portrait composition.

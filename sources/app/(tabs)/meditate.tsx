@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import React, { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sceneImages } from '@/data/assets';
@@ -11,6 +10,7 @@ import {
   RecentRow,
   SceneCard,
   SectionHeader,
+  SoftIcon,
   experienceColors,
 } from '@/components/experience';
 
@@ -33,7 +33,7 @@ function MeditateScreen() {
       <View style={styles.header}>
         <Text style={styles.brand}>潮汐</Text>
         <Pressable accessibilityRole="button" style={styles.searchButton}>
-          <Ionicons name="search" size={24} color={experienceColors.ink} />
+          <SoftIcon name="search" size={22} />
         </Pressable>
       </View>
 

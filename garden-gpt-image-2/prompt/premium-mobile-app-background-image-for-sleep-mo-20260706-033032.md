@@ -1,0 +1,1 @@
+Premium mobile app background image for sleep. Moonlit night sky seen through a soft translucent curtain, deep navy and muted lavender tones, faint moon glow, calm atmospheric haze, luxurious sleep app aesthetic, spacious composition for typography, no stars overload, no text, no logo, no UI, no people, no cartoon. 9:16 portrait composition.

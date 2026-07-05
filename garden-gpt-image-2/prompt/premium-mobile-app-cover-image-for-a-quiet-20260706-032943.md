@@ -1,0 +1,1 @@
+Premium mobile app cover image for a quiet library sound scene. Warm dim library shelves, books softly out of focus, paper texture, low frequency calm ambience, a small pool of warm light, premium wellness app aesthetic, no readable text on book spines, no people, no logos, no UI, no icons, no borders. 9:16 portrait composition, center-safe for cropped cards.
