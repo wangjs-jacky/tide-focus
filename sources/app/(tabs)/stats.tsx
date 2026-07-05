@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 import * as Updates from 'expo-updates';
 import React, { memo, useMemo, useState } from 'react';
@@ -7,7 +6,15 @@ import { sceneById } from '@/data/catalog';
 import { useStats } from '@/hooks/useStats';
 import { useTide } from '@/state/AppState';
 import { formatMinutes, kindLabel } from '@/utils/time';
-import { Card, PageHeader, PrimaryButton, Screen, SectionTitle, StatTile, Stepper, colors } from '@/components/ui';
+import {
+  ActionButton,
+  DarkShelfScreen,
+  GlassPanel,
+  MetricCard,
+  SectionHeader,
+  SoftIcon,
+  experienceColors,
+} from '@/components/experience';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -23,7 +30,6 @@ function StatsScreen() {
   const stats = useStats();
   const [status, setStatus] = useState('');
   const maxWeek = Math.max(1, ...stats.weekBuckets.map((bucket) => bucket.seconds));
-
   const recentRecords = useMemo(() => state.records.slice(0, 18), [state.records]);
 
   async function toggleReminder() {
@@ -85,21 +91,21 @@ function StatsScreen() {
   }
 
   return (
-    <Screen>
-      <PageHeader
-        eyebrow="Stats"
-        title="统计与设置"
-        subtitle="这里管理目标、提醒、OTA、历史记录和本地数据。"
-      />
-
-      <View style={styles.statRow}>
-        <StatTile label="完成次数" value={`${stats.completedCount}`} icon="checkmark-circle" />
-        <StatTile label="连续天数" value={`${stats.streak}`} icon="flame" />
-        <StatTile label="累计时间" value={formatMinutes(stats.totalSeconds)} icon="hourglass" />
+    <DarkShelfScreen contentStyle={styles.content}>
+      <View style={styles.header}>
+        <Text style={styles.kicker}>SYSTEM</Text>
+        <Text style={styles.title}>统计与设置</Text>
+        <Text style={styles.subtitle}>目标、提醒、OTA、历史记录和本地数据都在这里。</Text>
       </View>
 
-      <Card>
-        <Text style={styles.cardTitle}>最近 7 天</Text>
+      <View style={styles.statRow}>
+        <MetricCard label="完成次数" value={`${stats.completedCount}`} icon="check" />
+        <MetricCard label="连续天数" value={`${stats.streak}`} icon="zap" />
+        <MetricCard label="累计时间" value={formatMinutes(stats.totalSeconds)} icon="clock" />
+      </View>
+
+      <GlassPanel style={styles.panel}>
+        <Text style={styles.panelTitle}>最近 7 天</Text>
         <View style={styles.chart}>
           {stats.weekBuckets.map((bucket) => (
             <View key={bucket.key} style={styles.barWrap}>
@@ -110,108 +116,129 @@ function StatsScreen() {
             </View>
           ))}
         </View>
-      </Card>
+      </GlassPanel>
 
-      <SectionTitle title="目标设置" />
-      <Card style={styles.settingStack}>
-        <Stepper
-          label="每日专注目标"
-          value={state.preferences.dailyFocusGoalMinutes}
-          unit="分钟"
-          onMinus={() => dispatch({
-            type: 'setPreference',
-            key: 'dailyFocusGoalMinutes',
-            value: Math.max(30, state.preferences.dailyFocusGoalMinutes - 15),
-          })}
-          onPlus={() => dispatch({
-            type: 'setPreference',
-            key: 'dailyFocusGoalMinutes',
-            value: Math.min(480, state.preferences.dailyFocusGoalMinutes + 15),
-          })}
-        />
-        <Stepper
-          label="每日冥想目标"
-          value={state.preferences.dailyMeditationGoalMinutes}
-          unit="分钟"
-          onMinus={() => dispatch({
-            type: 'setPreference',
-            key: 'dailyMeditationGoalMinutes',
-            value: Math.max(5, state.preferences.dailyMeditationGoalMinutes - 5),
-          })}
-          onPlus={() => dispatch({
-            type: 'setPreference',
-            key: 'dailyMeditationGoalMinutes',
-            value: Math.min(90, state.preferences.dailyMeditationGoalMinutes + 5),
-          })}
-        />
-        <Stepper
-          label="睡前提醒时间"
-          value={`${String(state.preferences.bedtimeHour).padStart(2, '0')}:${String(state.preferences.bedtimeMinute).padStart(2, '0')}`}
-          onMinus={() => dispatch({
-            type: 'setPreference',
-            key: 'bedtimeHour',
-            value: (state.preferences.bedtimeHour + 23) % 24,
-          })}
-          onPlus={() => dispatch({
-            type: 'setPreference',
-            key: 'bedtimeHour',
-            value: (state.preferences.bedtimeHour + 1) % 24,
-          })}
-        />
-        <PrimaryButton
-          label={state.preferences.reminderEnabled ? '关闭每日提醒' : '开启每日提醒'}
-          icon={state.preferences.reminderEnabled ? 'notifications-off' : 'notifications'}
-          tone={state.preferences.reminderEnabled ? 'ghost' : 'primary'}
-          onPress={toggleReminder}
-        />
-      </Card>
-
-      <SectionTitle title="OTA 与版本" />
-      <Card style={styles.settingStack}>
-        <InfoRow label="runtimeVersion" value={Updates.runtimeVersion || 'unknown'} />
-        <InfoRow label="updateId" value={Updates.updateId || 'embedded'} />
-        <InfoRow label="channel" value={(Updates.channel || 'embedded') as string} />
-        <PrimaryButton label="检查热更新" icon="cloud-download" onPress={checkOta} />
-        <PrimaryButton label="重载已下载更新" icon="reload" tone="ghost" onPress={() => Updates.reloadAsync()} />
-        {status ? <Text style={styles.statusText}>{status}</Text> : null}
-      </Card>
-
-      <SectionTitle title="历史记录" action={<PrimaryButton label="导出" icon="share" tone="light" onPress={exportData} />} />
-      <View style={styles.recordList}>
-        {recentRecords.length === 0 ? (
-          <Card>
-            <Text style={styles.emptyTitle}>还没有记录</Text>
-            <Text style={styles.emptyText}>完成一次专注、睡眠或冥想后，这里会出现历史记录。</Text>
-          </Card>
-        ) : recentRecords.map((record) => (
-          <Card key={record.id} style={styles.recordCard}>
-            <View style={styles.recordIcon}>
-              <Ionicons
-                name={record.kind === 'focus' ? 'timer' : record.kind === 'sleep' ? 'moon' : 'leaf'}
-                size={18}
-                color={colors.primary}
-              />
-            </View>
-            <View style={styles.recordBody}>
-              <Text style={styles.recordTitle}>{kindLabel(record.kind)} · {record.title}</Text>
-              <Text style={styles.recordMeta}>
-                {formatMinutes(record.durationSeconds)} · {sceneById(record.sceneId).title} · {new Date(record.startedAt).toLocaleString()}
-              </Text>
-              {record.note ? <Text style={styles.recordNote}>{record.note}</Text> : null}
-            </View>
-            <Pressable style={styles.deleteButton} onPress={() => dispatch({ type: 'deleteRecord', id: record.id })}>
-              <Ionicons name="trash-outline" size={18} color={colors.danger} />
-            </Pressable>
-          </Card>
-        ))}
+      <View style={styles.block}>
+        <SectionHeader title="目标设置" />
+        <GlassPanel style={styles.settingStack}>
+          <SettingStepper
+            label="每日专注目标"
+            value={`${state.preferences.dailyFocusGoalMinutes} 分钟`}
+            onMinus={() => dispatch({
+              type: 'setPreference',
+              key: 'dailyFocusGoalMinutes',
+              value: Math.max(30, state.preferences.dailyFocusGoalMinutes - 15),
+            })}
+            onPlus={() => dispatch({
+              type: 'setPreference',
+              key: 'dailyFocusGoalMinutes',
+              value: Math.min(480, state.preferences.dailyFocusGoalMinutes + 15),
+            })}
+          />
+          <SettingStepper
+            label="每日冥想目标"
+            value={`${state.preferences.dailyMeditationGoalMinutes} 分钟`}
+            onMinus={() => dispatch({
+              type: 'setPreference',
+              key: 'dailyMeditationGoalMinutes',
+              value: Math.max(5, state.preferences.dailyMeditationGoalMinutes - 5),
+            })}
+            onPlus={() => dispatch({
+              type: 'setPreference',
+              key: 'dailyMeditationGoalMinutes',
+              value: Math.min(90, state.preferences.dailyMeditationGoalMinutes + 5),
+            })}
+          />
+          <SettingStepper
+            label="睡前提醒时间"
+            value={`${String(state.preferences.bedtimeHour).padStart(2, '0')}:${String(state.preferences.bedtimeMinute).padStart(2, '0')}`}
+            onMinus={() => dispatch({ type: 'setPreference', key: 'bedtimeHour', value: (state.preferences.bedtimeHour + 23) % 24 })}
+            onPlus={() => dispatch({ type: 'setPreference', key: 'bedtimeHour', value: (state.preferences.bedtimeHour + 1) % 24 })}
+          />
+          <ActionButton
+            label={state.preferences.reminderEnabled ? '关闭每日提醒' : '开启每日提醒'}
+            icon={state.preferences.reminderEnabled ? 'bell-off' : 'bell'}
+            tone={state.preferences.reminderEnabled ? 'quiet' : 'primary'}
+            onPress={toggleReminder}
+          />
+        </GlassPanel>
       </View>
 
-      <Card style={styles.settingStack}>
-        <Text style={styles.cardTitle}>危险操作</Text>
+      <View style={styles.block}>
+        <SectionHeader title="OTA 与版本" />
+        <GlassPanel style={styles.settingStack}>
+          <InfoRow label="runtimeVersion" value={Updates.runtimeVersion || 'unknown'} />
+          <InfoRow label="updateId" value={Updates.updateId || 'embedded'} />
+          <InfoRow label="channel" value={(Updates.channel || 'embedded') as string} />
+          <ActionButton label="检查热更新" icon="download-cloud" onPress={checkOta} />
+          <ActionButton label="重载已下载更新" icon="refresh-cw" tone="quiet" onPress={() => Updates.reloadAsync()} />
+          {status ? <Text style={styles.statusText}>{status}</Text> : null}
+        </GlassPanel>
+      </View>
+
+      <View style={styles.block}>
+        <SectionHeader title="历史记录" action="导出" onActionPress={exportData} />
+        <View style={styles.recordList}>
+          {recentRecords.length === 0 ? (
+            <GlassPanel>
+              <Text style={styles.emptyTitle}>还没有记录</Text>
+              <Text style={styles.emptyText}>完成一次专注、睡眠或冥想后，这里会出现历史记录。</Text>
+            </GlassPanel>
+          ) : recentRecords.map((record) => (
+            <View key={record.id} style={styles.recordCard}>
+              <View style={styles.recordIcon}>
+                <SoftIcon name={record.kind === 'focus' ? 'clock' : record.kind === 'sleep' ? 'moon' : 'feather'} size={18} />
+              </View>
+              <View style={styles.recordBody}>
+                <Text style={styles.recordTitle}>{kindLabel(record.kind)} · {record.title}</Text>
+                <Text style={styles.recordMeta}>
+                  {formatMinutes(record.durationSeconds)} · {sceneById(record.sceneId).title} · {new Date(record.startedAt).toLocaleString()}
+                </Text>
+                {record.note ? <Text style={styles.recordNote}>{record.note}</Text> : null}
+              </View>
+              <Pressable accessibilityRole="button" style={styles.deleteButton} onPress={() => dispatch({ type: 'deleteRecord', id: record.id })}>
+                <SoftIcon name="trash-2" size={18} color="#F0A090" />
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      <GlassPanel style={styles.settingStack}>
+        <Text style={styles.panelTitle}>危险操作</Text>
         <Text style={styles.muted}>只会清空本机潮汐专注数据，不会影响 OTA、GitHub 或其他服务。</Text>
-        <PrimaryButton label="重置本机数据" icon="warning" tone="danger" onPress={() => dispatch({ type: 'resetData' })} />
-      </Card>
-    </Screen>
+        <ActionButton label="重置本机数据" icon="alert-triangle" tone="danger" onPress={() => dispatch({ type: 'resetData' })} />
+      </GlassPanel>
+    </DarkShelfScreen>
+  );
+}
+
+function SettingStepper({
+  label,
+  value,
+  onMinus,
+  onPlus,
+}: {
+  label: string;
+  value: string;
+  onMinus: () => void;
+  onPlus: () => void;
+}) {
+  return (
+    <View style={styles.stepperRow}>
+      <View style={styles.stepperText}>
+        <Text style={styles.stepperLabel}>{label}</Text>
+        <Text style={styles.stepperValue}>{value}</Text>
+      </View>
+      <View style={styles.stepperButtons}>
+        <Pressable accessibilityRole="button" style={styles.smallButton} onPress={onMinus}>
+          <SoftIcon name="minus" size={18} />
+        </Pressable>
+        <Pressable accessibilityRole="button" style={styles.smallButton} onPress={onPlus}>
+          <SoftIcon name="plus" size={18} />
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
@@ -227,18 +254,45 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 export default memo(StatsScreen);
 
 const styles = StyleSheet.create({
+  content: {
+    gap: 20,
+  },
+  header: {
+    gap: 8,
+  },
+  kicker: {
+    color: experienceColors.sea,
+    fontSize: 13,
+    fontWeight: '900',
+    letterSpacing: 0,
+  },
+  title: {
+    color: experienceColors.ink,
+    fontSize: 42,
+    lineHeight: 48,
+    fontWeight: '900',
+  },
+  subtitle: {
+    color: experienceColors.muted,
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '700',
+  },
   statRow: {
     flexDirection: 'row',
     gap: 10,
   },
-  cardTitle: {
-    fontSize: 17,
+  panel: {
+    gap: 14,
+  },
+  panelTitle: {
+    color: experienceColors.ink,
+    fontSize: 18,
+    lineHeight: 24,
     fontWeight: '900',
-    color: colors.ink,
-    marginBottom: 12,
   },
   chart: {
-    height: 160,
+    height: 150,
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 10,
@@ -251,98 +305,150 @@ const styles = StyleSheet.create({
   barTrack: {
     flex: 1,
     width: '100%',
-    borderRadius: 8,
-    backgroundColor: '#E5EFF5',
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.10)',
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
   barFill: {
     width: '100%',
-    backgroundColor: colors.primary,
-    borderRadius: 8,
+    backgroundColor: experienceColors.active,
+    borderRadius: 999,
   },
   barLabel: {
-    color: colors.muted,
+    color: experienceColors.faint,
     fontSize: 11,
     fontWeight: '800',
   },
-  settingStack: {
-    gap: 16,
+  block: {
+    gap: 12,
   },
-  statusText: {
-    color: colors.primary,
+  settingStack: {
+    gap: 14,
+  },
+  stepperRow: {
+    minHeight: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 14,
+  },
+  stepperText: {
+    flex: 1,
+    gap: 5,
+  },
+  stepperLabel: {
+    color: experienceColors.faint,
+    fontSize: 13,
     fontWeight: '800',
-    lineHeight: 20,
+  },
+  stepperValue: {
+    color: experienceColors.ink,
+    fontSize: 22,
+    lineHeight: 27,
+    fontWeight: '900',
+  },
+  stepperButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  smallButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.lineSoft,
   },
   infoRow: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
   infoLabel: {
-    color: colors.muted,
+    color: experienceColors.faint,
+    fontSize: 13,
     fontWeight: '800',
   },
   infoValue: {
     flex: 1,
     textAlign: 'right',
-    color: colors.ink,
+    color: experienceColors.ink,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  statusText: {
+    color: experienceColors.sea,
+    lineHeight: 20,
     fontWeight: '800',
   },
   recordList: {
     gap: 10,
   },
   recordCard: {
+    minHeight: 82,
+    borderRadius: 24,
+    padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    backgroundColor: 'rgba(8,13,15,0.58)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.lineSoft,
   },
   recordIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#E6F3F4',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.10)',
   },
   recordBody: {
     flex: 1,
-    gap: 3,
+    gap: 4,
   },
   recordTitle: {
-    color: colors.ink,
+    color: experienceColors.ink,
+    fontSize: 15,
     fontWeight: '900',
   },
   recordMeta: {
-    color: colors.muted,
+    color: experienceColors.faint,
     fontSize: 12,
+    lineHeight: 17,
     fontWeight: '700',
   },
   recordNote: {
-    color: colors.primary,
+    color: experienceColors.sea,
     fontSize: 12,
     fontWeight: '800',
   },
   deleteButton: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
   emptyTitle: {
-    color: colors.ink,
+    color: experienceColors.ink,
     fontWeight: '900',
     fontSize: 17,
   },
   emptyText: {
     marginTop: 6,
-    color: colors.muted,
+    color: experienceColors.muted,
     lineHeight: 20,
+    fontWeight: '700',
   },
   muted: {
-    color: colors.muted,
+    color: experienceColors.muted,
     lineHeight: 20,
+    fontWeight: '700',
   },
 });
-

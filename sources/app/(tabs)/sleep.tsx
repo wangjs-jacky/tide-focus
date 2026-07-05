@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React, { memo, useState } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { sceneImages } from '@/data/assets';
 import { sceneById, sleepCategories, sleepRecents, sleepTools, type ExperienceCard } from '@/data/catalog';
@@ -21,6 +21,7 @@ function SleepScreen() {
   const [activeCategory, setActiveCategory] = useState(sleepCategories[0].id);
   const [activeTab, setActiveTab] = useState<'recent' | 'favorite'>('recent');
   const currentScene = sceneById(state.preferences.selectedSceneId);
+  const visibleTools = useMemo(() => sleepItemsForCategory(activeCategory), [activeCategory]);
 
   const startItem = (item: ExperienceCard) => {
     const scene = sceneById(item.sceneId);
@@ -59,7 +60,7 @@ function SleepScreen() {
 
       <SectionHeader title="睡眠工具" />
       <MediaShelf>
-        {sleepTools.map((item) => (
+        {visibleTools.map((item) => (
           <ToolCard key={item.id} item={item} onPress={() => startItem(item)} />
         ))}
       </MediaShelf>
@@ -104,6 +105,13 @@ function MoonPhases() {
 }
 
 export default memo(SleepScreen);
+
+function sleepItemsForCategory(category: string) {
+  if (category === 'meditation') return [sleepTools[0], sleepTools[2]];
+  if (category === 'stories') return [sleepTools[2], sleepTools[0]];
+  if (category === 'nature') return [sleepTools[1], sleepTools[0]];
+  return sleepTools;
+}
 
 const styles = StyleSheet.create({
   hero: {

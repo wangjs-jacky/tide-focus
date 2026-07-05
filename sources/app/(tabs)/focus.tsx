@@ -2,12 +2,21 @@ import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { sceneImages } from '@/data/assets';
+import Svg, { Circle } from 'react-native-svg';
 import { focusTemplates, sceneById, type FocusTemplate, type TimerMode } from '@/data/catalog';
 import { usePracticeTimer } from '@/hooks/usePracticeTimer';
 import { useTide } from '@/state/AppState';
 import { formatDuration } from '@/utils/time';
-import { Card, Chip, PageHeader, PrimaryButton, ProgressRing, SceneHero, Screen, SectionTitle, Stepper, colors } from '@/components/ui';
+import {
+  ActionButton,
+  GlassPanel,
+  GlassPill,
+  ImmersiveScreen,
+  SectionHeader,
+  SoftIcon,
+  experienceColors,
+} from '@/components/experience';
+import { sceneImages } from '@/data/assets';
 
 function FocusScreen() {
   const { state, dispatch, addRecord } = useTide();
@@ -45,6 +54,7 @@ function FocusScreen() {
     mode,
     onComplete: commitRecord,
   });
+  const resetTimer = timer.reset;
 
   useEffect(() => {
     if (!requestedSeed || appliedQuickEntryRef.current === requestedSeed) return;
@@ -56,43 +66,62 @@ function FocusScreen() {
     setMode(nextTemplate.mode);
     setMinutes(nextTemplate.minutes || 30);
     recordedRef.current = false;
-    timer.reset();
-  }, [requestedTemplateId, requestedSeed]);
+    resetTimer();
+  }, [requestedTemplateId, requestedSeed, resetTimer]);
 
   const displayTime = mode === 'countup'
     ? formatDuration(timer.elapsedSeconds)
     : formatDuration(timer.remainingSeconds || durationSeconds);
 
   const helper = useMemo(() => {
-    if (timer.running) return '专注中，环境声会持续播放。';
-    if (timer.completed) return '已完成，本轮已经写入统计。';
-    if (mode === 'pomodoro') return '番茄模式会记录本轮 25 分钟专注。';
-    if (mode === 'countup') return '正计时适合开放式沉浸。';
-    return '开始后保持当前 App 或锁屏听声音。';
+    if (timer.running) return '专注中，声音会持续播放';
+    if (timer.completed) return '已完成，本轮已写入统计';
+    if (mode === 'pomodoro') return '25 分钟专注，然后短暂休息';
+    if (mode === 'countup') return '开放式沉浸，结束时手动记录';
+    return '开始后保持当前 App 或锁屏听声';
   }, [mode, timer.completed, timer.running]);
 
+  const chooseTemplate = (item: FocusTemplate) => {
+    const nextScene = sceneById(item.sceneId);
+    setTemplate(item);
+    setMode(item.mode);
+    setMinutes(item.minutes || 30);
+    recordedRef.current = false;
+    resetTimer();
+    dispatch({ type: 'setSelectedScene', sceneId: item.sceneId, layers: nextScene.layers });
+  };
+
   return (
-    <Screen>
-      <PageHeader
-        eyebrow="Focus"
-        title="专注模式"
-        subtitle="从场景、时长、意图到记录闭环，完整复刻潮汐类专注工作流。"
-      />
-
-      <SceneHero image={sceneImages[scene.id]} title={scene.title} subtitle={scene.subtitle} palette={scene.palette}>
-        <View style={styles.modeRow}>
-          <Chip label="倒计时" active={mode === 'countdown'} onPress={() => setMode('countdown')} />
-          <Chip label="正计时" active={mode === 'countup'} onPress={() => setMode('countup')} />
-          <Chip label="番茄钟" active={mode === 'pomodoro'} onPress={() => { setMode('pomodoro'); setMinutes(25); }} />
+    <ImmersiveScreen
+      background={sceneImages[scene.id]}
+      overlay={['rgba(4,8,10,0.12)', 'rgba(4,8,10,0.54)', 'rgba(4,8,10,0.94)']}
+      contentStyle={styles.content}
+    >
+      <View style={styles.header}>
+        <View style={styles.headerCopy}>
+          <Text style={styles.kicker}>FOCUS</Text>
+          <Text style={styles.title}>专注模式</Text>
+          <Text style={styles.subtitle}>{scene.subtitle}</Text>
         </View>
-      </SceneHero>
+        <View style={styles.statusPill}>
+          <SoftIcon name={timer.running ? 'activity' : 'clock'} size={17} />
+          <Text style={styles.statusText}>{timer.running ? '进行中' : modeLabel(mode)}</Text>
+        </View>
+      </View>
 
-      <Card style={styles.timerCard}>
-        <ProgressRing progress={mode === 'countup' ? timer.progress : timer.progress} value={displayTime} label={helper} size={230} />
-        <View style={styles.controls}>
+      <GlassPanel style={styles.heroPanel}>
+        <View style={styles.modeRow}>
+          <GlassPill label="倒计时" active={mode === 'countdown'} compact onPress={() => setMode('countdown')} />
+          <GlassPill label="正计时" active={mode === 'countup'} compact onPress={() => setMode('countup')} />
+          <GlassPill label="番茄钟" active={mode === 'pomodoro'} compact onPress={() => { setMode('pomodoro'); setMinutes(25); }} />
+        </View>
+
+        <FocusRing progress={timer.progress} value={displayTime} label={helper} />
+
+        <View style={styles.primaryControls}>
           {!timer.running ? (
-            <PrimaryButton
-              label={timer.elapsedSeconds > 0 ? '继续' : '开始专注'}
+            <ActionButton
+              label={timer.elapsedSeconds > 0 ? '继续专注' : '开始专注'}
               icon="play"
               onPress={() => {
                 recordedRef.current = false;
@@ -101,35 +130,35 @@ function FocusScreen() {
               }}
             />
           ) : (
-            <PrimaryButton label="暂停" icon="pause" tone="ghost" onPress={timer.pause} />
+            <ActionButton label="暂停" icon="pause" tone="quiet" onPress={timer.pause} />
           )}
           <View style={styles.controlRow}>
-            <PrimaryButton label="完成并记录" icon="checkmark" tone="light" onPress={timer.finish} disabled={timer.elapsedSeconds < 30} />
-            <PrimaryButton
+            <ActionButton label="完成并记录" icon="check" tone="quiet" disabled={timer.elapsedSeconds < 30} onPress={timer.finish} />
+            <ActionButton
               label="重置"
-              icon="refresh"
-              tone="ghost"
+              icon="rotate-cw"
+              tone="quiet"
               onPress={() => {
                 recordedRef.current = false;
-                timer.reset();
+                resetTimer();
               }}
             />
           </View>
         </View>
-      </Card>
+      </GlassPanel>
 
-      <Card>
-        <Stepper
-          label="专注时长"
-          value={mode === 'countup' ? '开放' : minutes}
-          unit={mode === 'countup' ? undefined : '分钟'}
+      <GlassPanel style={styles.durationPanel}>
+        <Text style={styles.panelTitle}>专注时长</Text>
+        <DurationStepper
+          value={mode === 'countup' ? '开放' : `${minutes} 分钟`}
           onMinus={() => setMinutes((value) => Math.max(5, value - 5))}
           onPlus={() => setMinutes((value) => Math.min(180, value + 5))}
+          disabled={mode === 'countup'}
         />
-      </Card>
+      </GlassPanel>
 
-      <Card>
-        <Text style={styles.cardTitle}>本轮意图</Text>
+      <GlassPanel style={styles.intentPanel}>
+        <Text style={styles.panelTitle}>本轮意图</Text>
         <View style={styles.intentList}>
           {['只完成当前这一件事', '关闭聊天与短视频', '先完成最难的 20 分钟', '写完再评价质量'].map((item) => (
             <Pressable key={item} style={[styles.intentItem, intent === item && styles.intentItemActive]} onPress={() => setIntent(item)}>
@@ -137,112 +166,313 @@ function FocusScreen() {
             </Pressable>
           ))}
         </View>
-      </Card>
+      </GlassPanel>
 
-      <SectionTitle title="专注模板" />
-      <View style={styles.templateList}>
-        {focusTemplates.map((item) => (
-          <Pressable
-            key={item.id}
-            style={[styles.templateCard, item.id === template.id && styles.templateActive]}
-            onPress={() => {
-              setTemplate(item);
-              setMode(item.mode);
-              setMinutes(item.minutes || 30);
-              recordedRef.current = false;
-              timer.reset();
-              const nextScene = sceneById(item.sceneId);
-              dispatch({ type: 'setSelectedScene', sceneId: item.sceneId, layers: nextScene.layers });
-            }}
-          >
-            <Text style={[styles.templateTitle, item.id === template.id && styles.templateTitleActive]}>{item.title}</Text>
-            <Text style={[styles.templateMeta, item.id === template.id && styles.templateMetaActive]}>
-              {item.mode === 'countup' ? '开放时长' : `${item.minutes} 分钟`} · {sceneById(item.sceneId).title}
-            </Text>
-            <Text style={[styles.templateDesc, item.id === template.id && styles.templateMetaActive]}>{item.description}</Text>
-          </Pressable>
-        ))}
+      <View style={styles.templateBlock}>
+        <SectionHeader title="专注模板" />
+        <View style={styles.templateList}>
+          {focusTemplates.map((item) => (
+            <TemplateRow key={item.id} item={item} active={item.id === template.id} onPress={() => chooseTemplate(item)} />
+          ))}
+        </View>
       </View>
-    </Screen>
+    </ImmersiveScreen>
+  );
+}
+
+function modeLabel(mode: TimerMode) {
+  if (mode === 'countup') return '正计时';
+  if (mode === 'pomodoro') return '番茄钟';
+  return '倒计时';
+}
+
+function FocusRing({
+  progress,
+  value,
+  label,
+}: {
+  progress: number;
+  value: string;
+  label: string;
+}) {
+  const size = 244;
+  const stroke = 10;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference * (1 - Math.max(0, Math.min(1, progress)));
+
+  return (
+    <View style={styles.ringWrap}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="rgba(255,255,255,0.18)"
+          strokeWidth={stroke}
+          fill="none"
+        />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke={experienceColors.active}
+          strokeWidth={stroke}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={`${circumference} ${circumference}`}
+          strokeDashoffset={offset}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      </Svg>
+      <Text style={styles.ringValue}>{value}</Text>
+      <Text style={styles.ringLabel}>{label}</Text>
+    </View>
+  );
+}
+
+function DurationStepper({
+  value,
+  onMinus,
+  onPlus,
+  disabled,
+}: {
+  value: string;
+  onMinus: () => void;
+  onPlus: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <View style={styles.stepperRow}>
+      <Pressable accessibilityRole="button" disabled={disabled} style={[styles.stepperButton, disabled && styles.disabled]} onPress={onMinus}>
+        <SoftIcon name="minus" size={22} />
+      </Pressable>
+      <Text style={styles.stepperValue}>{value}</Text>
+      <Pressable accessibilityRole="button" disabled={disabled} style={[styles.stepperButton, disabled && styles.disabled]} onPress={onPlus}>
+        <SoftIcon name="plus" size={22} />
+      </Pressable>
+    </View>
+  );
+}
+
+function TemplateRow({
+  item,
+  active,
+  onPress,
+}: {
+  item: FocusTemplate;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable style={({ pressed }) => [styles.templateRow, active && styles.templateRowActive, pressed && styles.pressed]} onPress={onPress}>
+      <View style={styles.templateIcon}>
+        <SoftIcon name={item.mode === 'pomodoro' ? 'clock' : item.mode === 'countup' ? 'activity' : 'timer'} size={20} />
+      </View>
+      <View style={styles.templateText}>
+        <Text style={styles.templateTitle}>{item.title}</Text>
+        <Text style={styles.templateMeta}>
+          {item.mode === 'countup' ? '开放时长' : `${item.minutes} 分钟`} · {sceneById(item.sceneId).title}
+        </Text>
+      </View>
+      {active ? <SoftIcon name="check" size={20} color={experienceColors.active} /> : null}
+    </Pressable>
   );
 }
 
 export default memo(FocusScreen);
 
 const styles = StyleSheet.create({
+  content: {
+    gap: 18,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 14,
+  },
+  headerCopy: {
+    flex: 1,
+    gap: 8,
+  },
+  kicker: {
+    color: experienceColors.sea,
+    fontSize: 13,
+    fontWeight: '900',
+    letterSpacing: 0,
+  },
+  title: {
+    color: experienceColors.ink,
+    fontSize: 44,
+    lineHeight: 50,
+    fontWeight: '900',
+  },
+  subtitle: {
+    color: experienceColors.muted,
+    fontSize: 16,
+    lineHeight: 23,
+    fontWeight: '700',
+  },
+  statusPill: {
+    minHeight: 42,
+    borderRadius: 21,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.hairline,
+  },
+  statusText: {
+    color: experienceColors.ink,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  heroPanel: {
+    gap: 18,
+  },
   modeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
   },
-  timerCard: {
+  ringWrap: {
+    width: 244,
+    height: 244,
+    alignSelf: 'center',
     alignItems: 'center',
-    gap: 18,
+    justifyContent: 'center',
   },
-  controls: {
-    width: '100%',
+  ringValue: {
+    color: experienceColors.ink,
+    fontSize: 48,
+    lineHeight: 56,
+    fontWeight: '900',
+  },
+  ringLabel: {
+    marginTop: 8,
+    maxWidth: 176,
+    textAlign: 'center',
+    color: experienceColors.muted,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '800',
+  },
+  primaryControls: {
     gap: 10,
   },
   controlRow: {
     flexDirection: 'row',
     gap: 10,
   },
-  cardTitle: {
-    fontSize: 17,
+  durationPanel: {
+    gap: 14,
+  },
+  panelTitle: {
+    color: experienceColors.ink,
+    fontSize: 18,
+    lineHeight: 24,
     fontWeight: '900',
-    color: colors.ink,
-    marginBottom: 12,
+  },
+  stepperRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  stepperButton: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.lineSoft,
+  },
+  disabled: {
+    opacity: 0.35,
+  },
+  stepperValue: {
+    color: experienceColors.ink,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '900',
+  },
+  intentPanel: {
+    gap: 12,
   },
   intentList: {
-    gap: 8,
+    gap: 9,
   },
   intentItem: {
-    padding: 13,
-    borderRadius: 8,
-    backgroundColor: '#EFF6F8',
+    minHeight: 46,
+    borderRadius: 23,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.lineSoft,
   },
   intentItemActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: experienceColors.active,
+    borderColor: 'rgba(255,255,255,0.62)',
   },
   intentText: {
-    color: colors.primary,
+    color: experienceColors.ink,
+    fontSize: 15,
     fontWeight: '800',
   },
   intentTextActive: {
-    color: '#FFFFFF',
+    color: experienceColors.activeText,
+  },
+  templateBlock: {
+    gap: 12,
   },
   templateList: {
     gap: 10,
   },
-  templateCard: {
-    padding: 16,
-    borderRadius: 8,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#DCE7EF',
-    gap: 6,
+  templateRow: {
+    minHeight: 76,
+    borderRadius: 24,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: 'rgba(8,13,15,0.58)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.lineSoft,
   },
-  templateActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+  templateRowActive: {
+    borderColor: 'rgba(244,242,234,0.46)',
+    backgroundColor: 'rgba(255,255,255,0.13)',
+  },
+  templateIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.10)',
+  },
+  templateText: {
+    flex: 1,
+    gap: 4,
   },
   templateTitle: {
+    color: experienceColors.ink,
     fontSize: 17,
     fontWeight: '900',
-    color: colors.ink,
-  },
-  templateTitleActive: {
-    color: '#FFFFFF',
   },
   templateMeta: {
-    color: colors.primary,
+    color: experienceColors.faint,
+    fontSize: 13,
     fontWeight: '800',
   },
-  templateMetaActive: {
-    color: 'rgba(255,255,255,0.82)',
-  },
-  templateDesc: {
-    color: colors.muted,
-    lineHeight: 20,
+  pressed: {
+    opacity: 0.84,
+    transform: [{ scale: 0.985 }],
   },
 });

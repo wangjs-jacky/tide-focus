@@ -144,7 +144,7 @@ function HomeScreen() {
         </MediaShelf>
 
         <View style={styles.continueBlock}>
-          <SectionHeader title="最近继续" action="查看全部 ›" />
+          <SectionHeader title="最近继续" action="查看全部 ›" onActionPress={() => router.push('/sounds')} />
           <RecentRow item={sleepRecents[0]} onPress={() => startItem(sleepRecents[0])} />
         </View>
 
@@ -160,6 +160,10 @@ function HomeScreen() {
         onClose={() => setVersionOpen(false)}
         onCheck={checkOta}
         onReload={reloadOta}
+        onOpenStats={() => {
+          setVersionOpen(false);
+          router.push('/stats');
+        }}
         onOpenProduction={() => openUrl(productionApkUrl)}
         onOpenPreview={() => openUrl(previewApkUrl)}
       />
@@ -176,6 +180,7 @@ function VersionSheet({
   onClose,
   onCheck,
   onReload,
+  onOpenStats,
   onOpenProduction,
   onOpenPreview,
 }: {
@@ -185,6 +190,7 @@ function VersionSheet({
   onClose: () => void;
   onCheck: () => void;
   onReload: () => void;
+  onOpenStats: () => void;
   onOpenProduction: () => void;
   onOpenPreview: () => void;
 }) {
@@ -220,6 +226,9 @@ function VersionSheet({
           <View style={styles.sheetActions}>
             <VersionAction label="检查更新" icon="download-cloud" onPress={onCheck} />
             <VersionAction label="重载更新" icon="refresh-cw" onPress={onReload} quiet />
+          </View>
+          <View style={styles.sheetActions}>
+            <VersionAction label="统计与设置" icon="bar-chart-2" onPress={onOpenStats} quiet />
           </View>
           <View style={styles.sheetActions}>
             <VersionAction label="Production APK" icon="smartphone" onPress={onOpenProduction} quiet />

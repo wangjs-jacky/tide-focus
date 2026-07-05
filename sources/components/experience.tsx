@@ -56,6 +56,7 @@ const iconAliases: Record<string, IconName> = {
   'rainy-outline': 'cloud-rain',
   'star': 'star',
   'trail-sign-outline': 'navigation',
+  'timer': 'clock',
   'volume-high-outline': 'volume-2',
   'volume-mute-outline': 'volume-x',
   'water-outline': 'droplet',
@@ -166,14 +167,92 @@ export function GlassPill({
 export function SectionHeader({
   title,
   action,
+  onActionPress,
 }: {
   title: string;
   action?: string;
+  onActionPress?: () => void;
 }) {
   return (
     <View style={experienceStyles.sectionHeader}>
       <Text style={experienceStyles.sectionTitle}>{title}</Text>
-      {action ? <Text style={experienceStyles.sectionAction}>{action}</Text> : null}
+      {action ? (
+        <Pressable
+          accessibilityRole={onActionPress ? 'button' : undefined}
+          disabled={!onActionPress}
+          onPress={onActionPress}
+          style={({ pressed }) => [onActionPress && experienceStyles.sectionActionButton, pressed && experienceStyles.pressed]}
+        >
+          <Text style={experienceStyles.sectionAction}>{action}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function GlassPanel({
+  children,
+  style,
+}: {
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return <View style={[experienceStyles.glassPanel, style]}>{children}</View>;
+}
+
+export function ActionButton({
+  label,
+  icon,
+  onPress,
+  tone = 'primary',
+  disabled,
+  style,
+}: {
+  label: string;
+  icon?: string;
+  onPress: () => void;
+  tone?: 'primary' | 'quiet' | 'danger';
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const primary = tone === 'primary';
+  const danger = tone === 'danger';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        experienceStyles.actionButton,
+        primary && experienceStyles.actionButtonPrimary,
+        danger && experienceStyles.actionButtonDanger,
+        disabled && experienceStyles.actionButtonDisabled,
+        pressed && !disabled && experienceStyles.pressed,
+        style,
+      ]}
+    >
+      {icon ? <SoftIcon name={icon} size={18} color={primary ? experienceColors.activeText : experienceColors.ink} /> : null}
+      <Text style={[experienceStyles.actionButtonText, primary && experienceStyles.actionButtonTextPrimary]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function MetricCard({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: string;
+  icon?: string;
+}) {
+  return (
+    <View style={experienceStyles.metricCard}>
+      <View style={experienceStyles.metricIcon}>
+        <SoftIcon name={icon} size={20} />
+      </View>
+      <Text style={experienceStyles.metricValue}>{value}</Text>
+      <Text style={experienceStyles.metricLabel}>{label}</Text>
     </View>
   );
 }
@@ -403,6 +482,78 @@ export const experienceStyles = StyleSheet.create({
   sectionAction: {
     color: experienceColors.faint,
     fontSize: 14,
+    fontWeight: '800',
+  },
+  sectionActionButton: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingLeft: 12,
+  },
+  glassPanel: {
+    borderRadius: 28,
+    padding: 16,
+    backgroundColor: 'rgba(8,13,15,0.58)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.lineSoft,
+  },
+  actionButton: {
+    minHeight: 54,
+    borderRadius: 27,
+    paddingHorizontal: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.lineSoft,
+  },
+  actionButtonPrimary: {
+    backgroundColor: experienceColors.active,
+    borderColor: 'rgba(255,255,255,0.62)',
+  },
+  actionButtonDanger: {
+    backgroundColor: 'rgba(199,83,69,0.22)',
+    borderColor: 'rgba(255,160,140,0.28)',
+  },
+  actionButtonDisabled: {
+    opacity: 0.42,
+  },
+  actionButtonText: {
+    color: experienceColors.ink,
+    fontSize: 16,
+    fontWeight: '900',
+  },
+  actionButtonTextPrimary: {
+    color: experienceColors.activeText,
+  },
+  metricCard: {
+    flex: 1,
+    minHeight: 118,
+    borderRadius: 24,
+    padding: 14,
+    justifyContent: 'space-between',
+    backgroundColor: 'rgba(255,255,255,0.09)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.lineSoft,
+  },
+  metricIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.10)',
+  },
+  metricValue: {
+    color: experienceColors.ink,
+    fontSize: 28,
+    lineHeight: 32,
+    fontWeight: '900',
+  },
+  metricLabel: {
+    color: experienceColors.faint,
+    fontSize: 13,
     fontWeight: '800',
   },
   shelf: {

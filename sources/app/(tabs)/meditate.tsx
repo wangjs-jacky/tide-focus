@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React, { memo, useState } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sceneImages } from '@/data/assets';
 import { meditationCards, meditationTopics, sceneById, type ExperienceCard } from '@/data/catalog';
@@ -20,6 +20,7 @@ function MeditateScreen() {
   const { state, dispatch } = useTide();
   const [topic, setTopic] = useState(meditationTopics[0].id);
   const currentScene = sceneById(state.preferences.selectedSceneId);
+  const visibleCards = useMemo(() => meditationItemsForTopic(topic), [topic]);
 
   const startItem = (item: ExperienceCard) => {
     const scene = sceneById(item.sceneId);
@@ -35,7 +36,7 @@ function MeditateScreen() {
     >
       <View style={styles.header}>
         <Text style={styles.brand}>潮汐</Text>
-        <Pressable accessibilityRole="button" style={styles.searchButton}>
+        <Pressable accessibilityRole="button" style={styles.searchButton} onPress={() => router.push('/sounds')}>
           <SoftIcon name="search" size={22} />
         </Pressable>
       </View>
@@ -61,7 +62,7 @@ function MeditateScreen() {
       <View style={styles.mainContent}>
         <SectionHeader title="今日适合" />
         <MediaShelf>
-          {meditationCards.map((item) => (
+          {visibleCards.map((item) => (
             <SceneCard key={item.id} item={item} onPress={() => startItem(item)} />
           ))}
         </MediaShelf>
@@ -83,6 +84,13 @@ function MeditateScreen() {
 }
 
 export default memo(MeditateScreen);
+
+function meditationItemsForTopic(topic: string) {
+  if (topic === 'stress') return [meditationCards[1], meditationCards[0]];
+  if (topic === 'commute') return [meditationCards[0], meditationCards[2]];
+  if (topic === 'bedtime') return [meditationCards[1], meditationCards[2]];
+  return meditationCards;
+}
 
 const styles = StyleSheet.create({
   content: {
