@@ -1,0 +1,120 @@
+name: Self-hosted OTA preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+    paths:
+      - 'sources/**'
+      - 'app.config.js'
+      - 'package.json'
+      - 'scripts/publish-ota.js'
+      - '.github/workflows/ota-preview.yml'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'OTA channel'
+        required: true
+        default: 'preview'
+
+concurrency:
+  group: tide-focus-ota-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  publish-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      CHANNEL: ${{ github.event.inputs.channel || 'preview' }}
+      ALIBABA_CLOUD_ACCESS_KEY_ID: ${{ secrets.ALIYUN_OSS_ACCESS_KEY_ID }}
+      ALIBABA_CLOUD_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_OSS_ACCESS_KEY_SECRET }}
+      ALIBABA_CLOUD_REGION_ID: cn-hangzhou
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guard secrets
+        run: |
+          if [ -z "${ALIBABA_CLOUD_ACCESS_KEY_ID}" ] || [ -z "${ALIBABA_CLOUD_ACCESS_KEY_SECRET}" ]; then
+            echo "::error::Missing ALIYUN_OSS_ACCESS_KEY_ID / ALIYUN_OSS_ACCESS_KEY_SECRET"
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install aliyun CLI
+        run: |
+          set -e
+          curl -fsSL -o /tmp/aliyun-cli.tgz https://aliyuncli.alicdn.com/aliyun-cli-linux-latest-amd64.tgz
+          tar -xzf /tmp/aliyun-cli.tgz -C /tmp
+          sudo mv /tmp/aliyun /usr/local/bin/aliyun
+          aliyun configure set --profile default --mode AK \
+            --access-key-id "$ALIBABA_CLOUD_ACCESS_KEY_ID" \
+            --access-key-secret "$ALIBABA_CLOUD_ACCESS_KEY_SECRET" \
+            --region cn-hangzhou
+
+      - name: Expo export
+        env:
+          APP_ENV: preview
+          NODE_ENV: production
+        run: pnpm exec expo export --platform android
+
+      - name: Publish preview OTA
+        id: publish
+        run: node scripts/publish-ota.js --channel "${CHANNEL}" --platform android
+
+      - name: Comment preview result
+        if: ${{ github.event_name == 'pull_request' && success() }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- tide-focus-ota-preview -->';
+            const body = [
+              marker,
+              '### Tide Focus preview OTA published',
+              '',
+              '| Field | Value |',
+              '| --- | --- |',
+              '| Update ID | `${{ steps.publish.outputs.ota_id }}` |',
+              '| Channel | `${{ steps.publish.outputs.ota_channel }}` |',
+              '| Runtime | `${{ steps.publish.outputs.ota_runtime }}` |',
+              '| Commit | `${{ steps.publish.outputs.ota_commit }}` |',
+              '',
+              'Install a preview APK, cold start the app, and verify the Update ID in Settings -> OTA.',
+            ].join('\n');
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+

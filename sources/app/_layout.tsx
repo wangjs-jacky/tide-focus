@@ -1,0 +1,38 @@
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import * as SystemUI from 'expo-system-ui';
+import React, { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { AudioEngineProvider } from '@/audio/AudioEngine';
+import { OnboardingGate } from '@/components/OnboardingGate';
+import { colors } from '@/components/ui';
+import { TideProvider } from '@/state/AppState';
+
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+export default function RootLayout() {
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.page).catch(() => undefined);
+    SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <TideProvider>
+          <AudioEngineProvider>
+            <OnboardingGate>
+              <StatusBar style="dark" />
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(tabs)" />
+              </Stack>
+            </OnboardingGate>
+          </AudioEngineProvider>
+        </TideProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
