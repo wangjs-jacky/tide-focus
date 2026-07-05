@@ -1,15 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { colors } from '@/components/ui';
+import { experienceColors } from '@/components/experience';
 
 const tabs = {
-  home: ['今日', 'home'],
-  focus: ['专注', 'timer'],
-  sleep: ['睡眠', 'moon'],
-  meditate: ['冥想', 'leaf'],
-  sounds: ['声音', 'musical-notes'],
-  stats: ['统计', 'stats-chart'],
+  home: ['首页', 'home-outline'],
+  sleep: ['睡眠', 'moon-outline'],
+  meditate: ['冥想', 'leaf-outline'],
+  sounds: ['声音', 'pulse-outline'],
 } as const;
 
 export default function TabsLayout() {
@@ -19,33 +17,44 @@ export default function TabsLayout() {
         const item = tabs[route.name as keyof typeof tabs];
         return {
           headerShown: false,
-          tabBarActiveTintColor: colors.primary,
-          tabBarInactiveTintColor: '#7A8B99',
+          tabBarActiveTintColor: experienceColors.ink,
+          tabBarInactiveTintColor: 'rgba(247,248,245,0.48)',
           tabBarStyle: {
-            height: 74,
-            paddingTop: 8,
-            paddingBottom: 12,
+            position: 'absolute',
+            left: 16,
+            right: 16,
+            bottom: 10,
+            height: 84,
+            paddingTop: 10,
+            paddingBottom: 16,
             borderTopWidth: 0,
-            backgroundColor: '#FFFFFF',
+            borderRadius: 32,
+            backgroundColor: 'rgba(11,13,15,0.86)',
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.12)',
+            elevation: 0,
           },
           tabBarLabelStyle: {
-            fontSize: 11,
-            fontWeight: '800',
+            fontSize: 12,
+            fontWeight: '700',
+            marginTop: 2,
+          },
+          tabBarItemStyle: {
+            borderRadius: 24,
           },
           title: item?.[0] || route.name,
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name={(item?.[1] || 'ellipse') as keyof typeof Ionicons.glyphMap} size={size} color={color} />
+            <Ionicons name={(item?.[1] || 'ellipse-outline') as keyof typeof Ionicons.glyphMap} size={size + 2} color={color} />
           ),
         };
       }}
     >
       <Tabs.Screen name="home" />
-      <Tabs.Screen name="focus" />
       <Tabs.Screen name="sleep" />
       <Tabs.Screen name="meditate" />
       <Tabs.Screen name="sounds" />
-      <Tabs.Screen name="stats" />
+      <Tabs.Screen name="focus" options={{ href: null }} />
+      <Tabs.Screen name="stats" options={{ href: null }} />
     </Tabs>
   );
 }
-

@@ -189,7 +189,195 @@ export const dailyRituals = [
   '冥想结束后不要马上切 App，停留 20 秒。',
 ];
 
+export type ContentCategory = {
+  id: string;
+  title: string;
+  icon: string;
+};
+
+export type ExperienceCard = {
+  id: string;
+  title: string;
+  subtitle: string;
+  sceneId: SceneId;
+  icon: string;
+  minutes?: number;
+  kind?: PracticeKind;
+};
+
+export const momentSuggestions: ExperienceCard[] = [
+  {
+    id: 'sleep-check',
+    title: '睡眠监测',
+    subtitle: '把今晚的声音和入睡节奏记录下来',
+    sceneId: 'night',
+    icon: 'moon-outline',
+    minutes: 30,
+    kind: 'sleep',
+  },
+  {
+    id: 'breath-reset',
+    title: '呼吸法',
+    subtitle: '用 5 分钟把注意力慢慢放轻',
+    sceneId: 'forest',
+    icon: 'leaf-outline',
+    minutes: 5,
+    kind: 'meditation',
+  },
+  {
+    id: 'short-nap',
+    title: '小憩一下',
+    subtitle: '一段短睡眠，醒来时不进入深睡',
+    sceneId: 'ocean',
+    icon: 'ellipse-outline',
+    minutes: 20,
+    kind: 'sleep',
+  },
+];
+
+export const sleepCategories: ContentCategory[] = [
+  { id: 'recommended', title: '推荐', icon: 'star' },
+  { id: 'meditation', title: '助眠冥想', icon: 'moon-outline' },
+  { id: 'stories', title: '睡眠故事', icon: 'book-outline' },
+  { id: 'nature', title: '自然声', icon: 'leaf-outline' },
+];
+
+export const sleepTools: ExperienceCard[] = [
+  {
+    id: 'sleep-monitor',
+    title: '睡眠监测',
+    subtitle: '声音陪伴，醒后回看节奏',
+    sceneId: 'night',
+    icon: 'pulse-outline',
+    minutes: 45,
+    kind: 'sleep',
+  },
+  {
+    id: 'nap',
+    title: '小憩一下',
+    subtitle: '20 分钟轻睡眠恢复',
+    sceneId: 'ocean',
+    icon: 'moon-outline',
+    minutes: 20,
+    kind: 'sleep',
+  },
+  {
+    id: 'bed-note',
+    title: '睡前记录',
+    subtitle: '把明天第一件事放下',
+    sceneId: 'library',
+    icon: 'document-text-outline',
+    minutes: 10,
+    kind: 'sleep',
+  },
+];
+
+export const sleepRecents: ExperienceCard[] = [
+  {
+    id: 'library-night',
+    title: '图书馆',
+    subtitle: '安静的阅读空间，帮助你沉静下来',
+    sceneId: 'library',
+    icon: 'book-outline',
+    minutes: 28,
+    kind: 'sleep',
+  },
+  {
+    id: 'focus-white-noise',
+    title: '专注',
+    subtitle: '轻柔白噪音，适合睡前收束',
+    sceneId: 'rain',
+    icon: 'radio-outline',
+    minutes: 15,
+    kind: 'sleep',
+  },
+  {
+    id: 'rain-body-scan',
+    title: '雨夜身体扫描',
+    subtitle: '雨声陪伴，放松身心',
+    sceneId: 'rain',
+    icon: 'body-outline',
+    minutes: 18,
+    kind: 'meditation',
+  },
+];
+
+export const meditationTopics: ContentCategory[] = [
+  { id: 'beginner', title: '初学', icon: 'leaf-outline' },
+  { id: 'stress', title: '压力', icon: 'cloud-outline' },
+  { id: 'commute', title: '通勤', icon: 'trail-sign-outline' },
+  { id: 'bedtime', title: '睡前', icon: 'moon-outline' },
+];
+
+export const meditationCards: ExperienceCard[] = [
+  {
+    id: 'breath-return',
+    title: '呼吸归位',
+    subtitle: '回到当下，稳定身心',
+    sceneId: 'forest',
+    icon: 'leaf-outline',
+    minutes: 5,
+    kind: 'meditation',
+  },
+  {
+    id: 'body-scan-channel',
+    title: '身体扫描',
+    subtitle: '观察身体，释放紧张',
+    sceneId: 'night',
+    icon: 'body-outline',
+    minutes: 12,
+    kind: 'meditation',
+  },
+  {
+    id: 'hear-ocean',
+    title: '听见海浪',
+    subtitle: '自然声景，放心松绪',
+    sceneId: 'ocean',
+    icon: 'water-outline',
+    minutes: 15,
+    kind: 'meditation',
+  },
+];
+
+export const soundCategories: ContentCategory[] = [
+  { id: 'recommended', title: '推荐', icon: 'leaf-outline' },
+  { id: 'nature', title: '自然', icon: 'flower-outline' },
+  { id: 'noise', title: '白噪音', icon: 'pulse-outline' },
+  { id: 'focus', title: '专注', icon: 'radio-button-on-outline' },
+  { id: 'bedtime', title: '睡前', icon: 'moon-outline' },
+];
+
+export const soundscapeCards: ExperienceCard[] = [
+  {
+    id: 'ocean-soundscape',
+    title: '海浪',
+    subtitle: '放松 · 治愈',
+    sceneId: 'ocean',
+    icon: 'water-outline',
+  },
+  {
+    id: 'rain-window',
+    title: '雨窗',
+    subtitle: '舒缓 · 安静',
+    sceneId: 'rain',
+    icon: 'rainy-outline',
+  },
+  {
+    id: 'forest-light',
+    title: '林间',
+    subtitle: '自然 · 清新',
+    sceneId: 'forest',
+    icon: 'leaf-outline',
+  },
+  {
+    id: 'night-sea',
+    title: '夜海',
+    subtitle: '宁静 · 深邃',
+    sceneId: 'night',
+    icon: 'moon-outline',
+  },
+];
+
 export function sceneById(id: SceneId) {
   return scenes.find((scene) => scene.id === id) || scenes[0];
 }
-

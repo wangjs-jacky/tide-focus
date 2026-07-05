@@ -7,14 +7,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AudioEngineProvider } from '@/audio/AudioEngine';
 import { OnboardingGate } from '@/components/OnboardingGate';
-import { colors } from '@/components/ui';
+import { experienceColors } from '@/components/experience';
 import { TideProvider } from '@/state/AppState';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
   useEffect(() => {
-    SystemUI.setBackgroundColorAsync(colors.page).catch(() => undefined);
+    SystemUI.setBackgroundColorAsync(experienceColors.pageDark).catch(() => undefined);
     SplashScreen.hideAsync().catch(() => undefined);
   }, []);
 
@@ -24,7 +24,7 @@ export default function RootLayout() {
         <TideProvider>
           <AudioEngineProvider>
             <OnboardingGate>
-              <StatusBar style="dark" />
+              <StatusBar style="light" />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
               </Stack>
@@ -35,4 +35,3 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
-

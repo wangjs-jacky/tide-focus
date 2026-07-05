@@ -5,6 +5,7 @@ dist-check/
 android/
 ios/
 coverage/
+design/prototypes/gpt-image-2/
 *.log
 *.apk
 *.aab

@@ -1,245 +1,201 @@
-import * as Haptics from 'expo-haptics';
-import React, { memo, useCallback, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import React, { memo, useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { sceneImages } from '@/data/assets';
-import { sceneById, sleepPrograms, type SleepProgram } from '@/data/catalog';
-import { usePracticeTimer } from '@/hooks/usePracticeTimer';
+import { sceneById, sleepCategories, sleepRecents, sleepTools, type ExperienceCard } from '@/data/catalog';
 import { useTide } from '@/state/AppState';
-import { formatDuration } from '@/utils/time';
-import { Card, Chip, PageHeader, PrimaryButton, ProgressRing, SceneHero, Screen, SectionTitle, Stepper, colors } from '@/components/ui';
+import {
+  DarkShelfScreen,
+  GlassPill,
+  MediaShelf,
+  RecentRow,
+  SectionHeader,
+  ToolCard,
+  experienceColors,
+} from '@/components/experience';
 
 function SleepScreen() {
-  const { state, dispatch, addRecord } = useTide();
-  const [program, setProgram] = useState<SleepProgram>(sleepPrograms[0]);
-  const [minutes, setMinutes] = useState(program.minutes);
-  const [checkedStages, setCheckedStages] = useState<string[]>([]);
-  const recordedRef = useRef(false);
-  const scene = sceneById(program.sceneId);
+  const { dispatch } = useTide();
+  const [activeCategory, setActiveCategory] = useState(sleepCategories[0].id);
+  const [activeTab, setActiveTab] = useState<'recent' | 'favorite'>('recent');
 
-  const complete = useCallback((elapsedSeconds: number) => {
-    if (recordedRef.current) return;
-    recordedRef.current = true;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
-    addRecord({
-      kind: 'sleep',
-      title: program.title,
-      sceneId: scene.id,
-      durationSeconds: Math.max(60, elapsedSeconds),
-      completed: true,
-      note: `${checkedStages.length}/${program.stages.length} 阶段完成`,
-    });
-  }, [addRecord, checkedStages.length, program.stages.length, program.title, scene.id]);
-
-  const timer = usePracticeTimer({
-    durationSeconds: minutes * 60,
-    mode: 'countdown',
-    onComplete: complete,
-  });
+  const startItem = (item: ExperienceCard) => {
+    const scene = sceneById(item.sceneId);
+    dispatch({ type: 'setSelectedScene', sceneId: scene.id, layers: scene.layers });
+    dispatch({ type: 'setAudioEnabled', enabled: true });
+  };
 
   return (
-    <Screen>
-      <PageHeader
-        eyebrow="Sleep"
-        title="睡眠模式"
-        subtitle="从睡前收束、阶段提示到环境声陪伴，形成完整入睡流程。"
-      />
+    <DarkShelfScreen>
+      <MediaShelf>
+        {sleepCategories.map((item) => (
+          <GlassPill
+            key={item.id}
+            label={item.title}
+            icon={item.icon}
+            active={item.id === activeCategory}
+            onPress={() => setActiveCategory(item.id)}
+          />
+        ))}
+      </MediaShelf>
 
-      <SceneHero image={sceneImages[scene.id]} title={program.title} subtitle={program.description} palette={scene.palette}>
-        <View style={styles.chips}>
-          <Chip label={`${minutes} 分钟`} active />
-          <Chip label={scene.title} />
-          <Chip label={state.audio.enabled ? '声音播放中' : '未播放'} icon={state.audio.enabled ? 'volume-high' : 'volume-mute'} />
-        </View>
-      </SceneHero>
-
-      <Card style={styles.timerCard}>
-        <ProgressRing
-          progress={timer.progress}
-          value={formatDuration(timer.remainingSeconds || minutes * 60)}
-          label={timer.running ? '正在执行睡前流程' : timer.completed ? '流程已记录' : '准备进入睡前收束'}
-          size={230}
-        />
-        <View style={styles.buttonStack}>
-          {!timer.running ? (
-            <PrimaryButton
-              label={timer.elapsedSeconds > 0 ? '继续流程' : '开始睡前流程'}
-              icon="moon"
-              onPress={() => {
-                recordedRef.current = false;
-                dispatch({ type: 'setSelectedScene', sceneId: scene.id, layers: scene.layers });
-                dispatch({ type: 'setAudioEnabled', enabled: true });
-                timer.start();
-              }}
-            />
-          ) : (
-            <PrimaryButton label="暂停流程" icon="pause" tone="ghost" onPress={timer.pause} />
-          )}
-          <View style={styles.row}>
-            <PrimaryButton label="我已入睡/结束" icon="checkmark" tone="light" onPress={timer.finish} />
-            <PrimaryButton
-              label="重置"
-              icon="refresh"
-              tone="ghost"
-              onPress={() => {
-                recordedRef.current = false;
-                setCheckedStages([]);
-                timer.reset();
-              }}
-            />
+      <Pressable accessibilityRole="button" style={styles.hero} onPress={() => startItem(sleepRecents[2])}>
+        <Image source={sceneImages.night} style={styles.heroImage} resizeMode="cover" />
+        <LinearGradient colors={['rgba(0,0,0,0.10)', 'rgba(0,0,0,0.80)']} style={StyleSheet.absoluteFill} />
+        <MoonPhases />
+        <View style={styles.heroFooter}>
+          <Text style={styles.heroTitle}>月相呼吸，轻松进入深度睡眠</Text>
+          <View style={styles.heroDots}>
+            <View style={styles.heroDotActive} />
+            <View style={styles.heroDot} />
+            <View style={styles.heroDot} />
+            <View style={styles.heroDot} />
           </View>
         </View>
-      </Card>
+      </Pressable>
 
-      <Card>
-        <Stepper
-          label="流程时长"
-          value={minutes}
-          unit="分钟"
-          onMinus={() => setMinutes((value) => Math.max(10, value - 5))}
-          onPlus={() => setMinutes((value) => Math.min(120, value + 5))}
-        />
-      </Card>
+      <SectionHeader title="睡眠工具" />
+      <MediaShelf>
+        {sleepTools.map((item) => (
+          <ToolCard key={item.id} item={item} onPress={() => startItem(item)} />
+        ))}
+      </MediaShelf>
 
-      <SectionTitle title="睡前阶段" />
-      <View style={styles.stageList}>
-        {program.stages.map((stage, index) => {
-          const active = checkedStages.includes(stage);
-          return (
-            <Pressable
-              key={stage}
-              style={[styles.stageItem, active && styles.stageItemActive]}
-              onPress={() => {
-                setCheckedStages((items) => active ? items.filter((item) => item !== stage) : [...items, stage]);
-              }}
-            >
-              <Text style={[styles.stageIndex, active && styles.stageIndexActive]}>{index + 1}</Text>
-              <Text style={[styles.stageText, active && styles.stageTextActive]}>{stage}</Text>
-            </Pressable>
-          );
-        })}
+      <View style={styles.switchRow}>
+        <Pressable onPress={() => setActiveTab('recent')} style={styles.switchItem}>
+          <Text style={[styles.switchText, activeTab === 'recent' && styles.switchTextActive]}>最近</Text>
+          {activeTab === 'recent' ? <View style={styles.switchUnderline} /> : null}
+        </Pressable>
+        <Pressable onPress={() => setActiveTab('favorite')} style={styles.switchItem}>
+          <Text style={[styles.switchText, activeTab === 'favorite' && styles.switchTextActive]}>收藏</Text>
+          {activeTab === 'favorite' ? <View style={styles.switchUnderline} /> : null}
+        </Pressable>
       </View>
 
-      <SectionTitle title="睡眠方案" />
-      <View style={styles.programList}>
-        {sleepPrograms.map((item) => (
-          <Pressable
-            key={item.id}
-            style={[styles.programCard, item.id === program.id && styles.programActive]}
-            onPress={() => {
-              setProgram(item);
-              setMinutes(item.minutes);
-              setCheckedStages([]);
-              recordedRef.current = false;
-              timer.reset();
-            }}
-          >
-            <Text style={[styles.programTitle, item.id === program.id && styles.programTitleActive]}>{item.title}</Text>
-            <Text style={[styles.programMeta, item.id === program.id && styles.programMetaActive]}>
-              {item.minutes} 分钟 · {sceneById(item.sceneId).title}
-            </Text>
-            <Text style={[styles.programDesc, item.id === program.id && styles.programDescActive]}>{item.description}</Text>
-          </Pressable>
+      <View style={styles.list}>
+        {(activeTab === 'recent' ? sleepRecents : sleepRecents.slice().reverse()).map((item) => (
+          <RecentRow key={item.id} item={item} onPress={() => startItem(item)} />
         ))}
       </View>
-    </Screen>
+    </DarkShelfScreen>
+  );
+}
+
+function MoonPhases() {
+  return (
+    <View style={styles.moonStrip}>
+      {[0.28, 0.42, 0.56, 0.72, 0.88, 0.72, 0.56].map((scale, index) => (
+        <View key={index} style={[styles.moon, { transform: [{ scale }] }]}>
+          {index !== 3 ? <View style={[styles.moonMask, index < 3 ? styles.moonMaskLeft : styles.moonMaskRight]} /> : null}
+        </View>
+      ))}
+    </View>
   );
 }
 
 export default memo(SleepScreen);
 
 const styles = StyleSheet.create({
-  chips: {
+  hero: {
+    height: 275,
+    borderRadius: 28,
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: experienceColors.line,
+    backgroundColor: '#101010',
+  },
+  heroImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+    opacity: 0.58,
+  },
+  moonStrip: {
+    marginTop: 58,
+    paddingHorizontal: 24,
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  moon: {
+    width: 66,
+    height: 66,
+    borderRadius: 33,
+    backgroundColor: '#F2D2A0',
+    shadowColor: '#F2D2A0',
+    shadowOpacity: 0.35,
+    shadowRadius: 18,
+  },
+  moonMask: {
+    position: 'absolute',
+    top: -2,
+    width: 58,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: '#030405',
+  },
+  moonMaskLeft: {
+    right: -2,
+  },
+  moonMaskRight: {
+    left: -2,
+  },
+  heroFooter: {
+    position: 'absolute',
+    left: 24,
+    right: 24,
+    bottom: 22,
+    gap: 22,
+  },
+  heroTitle: {
+    color: experienceColors.ink,
+    fontSize: 27,
+    lineHeight: 34,
+    fontWeight: '900',
+  },
+  heroDots: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 7,
+  },
+  heroDotActive: {
+    width: 20,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: experienceColors.ink,
+  },
+  heroDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255,255,255,0.28)',
+  },
+  switchRow: {
+    flexDirection: 'row',
+    gap: 36,
+    marginTop: 2,
+  },
+  switchItem: {
+    minHeight: 46,
+    justifyContent: 'center',
     gap: 8,
   },
-  timerCard: {
-    alignItems: 'center',
-    gap: 18,
+  switchText: {
+    color: experienceColors.faint,
+    fontSize: 23,
+    fontWeight: '900',
   },
-  buttonStack: {
-    width: '100%',
-    gap: 10,
+  switchTextActive: {
+    color: experienceColors.ink,
   },
-  row: {
-    flexDirection: 'row',
-    gap: 10,
+  switchUnderline: {
+    width: 46,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: experienceColors.ink,
   },
-  stageList: {
-    gap: 10,
-  },
-  stageItem: {
-    minHeight: 56,
-    padding: 14,
-    borderRadius: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
+  list: {
     gap: 12,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#DCE7EF',
-  },
-  stageItemActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  stageIndex: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    textAlign: 'center',
-    lineHeight: 28,
-    backgroundColor: '#E6F3F4',
-    color: colors.primary,
-    fontWeight: '900',
-  },
-  stageIndexActive: {
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    color: '#FFFFFF',
-  },
-  stageText: {
-    flex: 1,
-    color: colors.ink,
-    fontWeight: '800',
-  },
-  stageTextActive: {
-    color: '#FFFFFF',
-  },
-  programList: {
-    gap: 10,
-  },
-  programCard: {
-    padding: 16,
-    borderRadius: 8,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#DCE7EF',
-    gap: 6,
-  },
-  programActive: {
-    backgroundColor: colors.primaryDark,
-  },
-  programTitle: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: colors.ink,
-  },
-  programTitleActive: {
-    color: '#FFFFFF',
-  },
-  programMeta: {
-    color: colors.primary,
-    fontWeight: '800',
-  },
-  programMetaActive: {
-    color: 'rgba(255,255,255,0.80)',
-  },
-  programDesc: {
-    color: colors.muted,
-    lineHeight: 20,
-  },
-  programDescActive: {
-    color: 'rgba(255,255,255,0.76)',
   },
 });
-
