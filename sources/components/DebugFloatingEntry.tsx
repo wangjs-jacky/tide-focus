@@ -6,8 +6,9 @@ import { Animated, Linking, Modal, PanResponder, Pressable, StyleSheet, Text, us
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SoftIcon, experienceColors } from '@/components/experience';
 
-const orbSize = 56;
-const edgePadding = 14;
+const orbSize = 44;
+const sideVisibleWidth = 30;
+const dragTapThreshold = 5;
 const productionApkUrl = 'https://github.com/wangjs-jacky/tide-focus/releases/download/android-v1.0.0/tide-focus-android-v1.0.0.apk';
 const previewApkUrl = 'https://github.com/wangjs-jacky/tide-focus/releases/download/android-v1.0.0/tide-focus-android-preview-v1.0.0.apk';
 
@@ -25,7 +26,7 @@ export const DebugFloatingEntry = memo(function DebugFloatingEntry() {
   useEffect(() => {
     if (initializedRef.current) return;
     const start = {
-      x: width - orbSize - edgePadding,
+      x: width - sideVisibleWidth,
       y: Math.max(insets.top + 82, 96),
     };
     pan.setValue(start);
@@ -33,7 +34,7 @@ export const DebugFloatingEntry = memo(function DebugFloatingEntry() {
   }, [insets.top, pan, width]);
 
   const clampY = useCallback((value: number) => {
-    const minY = insets.top + edgePadding;
+    const minY = insets.top + 12;
     const maxY = height - insets.bottom - orbSize - 112;
     return Math.min(Math.max(value, minY), Math.max(minY, maxY));
   }, [height, insets.bottom, insets.top]);
@@ -41,7 +42,7 @@ export const DebugFloatingEntry = memo(function DebugFloatingEntry() {
   const snapToEdge = useCallback(() => {
     pan.stopAnimation((value) => {
       const target = {
-        x: value.x + orbSize / 2 < width / 2 ? edgePadding : width - orbSize - edgePadding,
+        x: value.x + orbSize / 2 < width / 2 ? -(orbSize - sideVisibleWidth) : width - sideVisibleWidth,
         y: clampY(value.y),
       };
       Animated.spring(pan, {
@@ -55,7 +56,7 @@ export const DebugFloatingEntry = memo(function DebugFloatingEntry() {
 
   const panResponder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 5 || Math.abs(gesture.dy) > 5,
+    onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > dragTapThreshold || Math.abs(gesture.dy) > dragTapThreshold,
     onPanResponderGrant: () => {
       setTouching(true);
       pan.stopAnimation((value) => {
@@ -67,7 +68,7 @@ export const DebugFloatingEntry = memo(function DebugFloatingEntry() {
     onPanResponderRelease: (_, gesture) => {
       setTouching(false);
       pan.flattenOffset();
-      if (Math.abs(gesture.dx) <= 5 && Math.abs(gesture.dy) <= 5) {
+      if (Math.abs(gesture.dx) <= dragTapThreshold && Math.abs(gesture.dy) <= dragTapThreshold) {
         setSheetOpen(true);
         snapToEdge();
         return;
@@ -133,7 +134,7 @@ export const DebugFloatingEntry = memo(function DebugFloatingEntry() {
         testID="debug-floating-entry"
         style={[styles.orbWrap, styles.orb, touching && styles.orbPressed, { transform: pan.getTranslateTransform() }]}
       >
-        <SoftIcon name="activity" size={24} />
+        <SoftIcon name="activity" size={20} />
       </Animated.View>
 
       <VersionSheet
