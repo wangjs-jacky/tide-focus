@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AudioEngineProvider } from '@/audio/AudioEngine';
+import { DebugFloatingEntry } from '@/components/DebugFloatingEntry';
 import { OnboardingGate } from '@/components/OnboardingGate';
 import { experienceColors } from '@/components/experience';
 import { TideProvider } from '@/state/AppState';
@@ -28,6 +29,7 @@ export default function RootLayout() {
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
               </Stack>
+              <DebugFloatingEntry />
             </OnboardingGate>
           </AudioEngineProvider>
         </TideProvider>
