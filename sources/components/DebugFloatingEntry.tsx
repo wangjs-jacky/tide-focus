@@ -127,7 +127,10 @@ export const DebugFloatingEntry = memo(function DebugFloatingEntry() {
         {...panResponder.panHandlers}
         accessible
         accessibilityLabel="打开调试入口"
+        accessibilityHint="打开版本、OTA 和调试设置面板"
         accessibilityRole="button"
+        onAccessibilityTap={() => setSheetOpen(true)}
+        testID="debug-floating-entry"
         style={[styles.orbWrap, styles.orb, touching && styles.orbPressed, { transform: pan.getTranslateTransform() }]}
       >
         <SoftIcon name="activity" size={24} />
@@ -176,7 +179,7 @@ function VersionSheet({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalBackdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.versionSheet}>
+        <View style={styles.versionSheet} testID="debug-version-sheet">
           <View style={styles.sheetHandle} />
           <View style={styles.sheetHeader}>
             <View style={styles.sheetIcon}>
@@ -186,7 +189,7 @@ function VersionSheet({
               <Text style={styles.sheetTitle}>版本与 OTA</Text>
               <Text style={styles.sheetSubtitle}>当前安装包固定读取 {channel} 通道</Text>
             </View>
-            <Pressable accessibilityRole="button" style={styles.closeButton} onPress={onClose}>
+            <Pressable accessibilityRole="button" accessibilityLabel="关闭调试面板" style={styles.closeButton} onPress={onClose}>
               <SoftIcon name="x" size={21} />
             </Pressable>
           </View>
@@ -241,7 +244,7 @@ function VersionAction({
   quiet?: boolean;
 }) {
   return (
-    <Pressable accessibilityRole="button" style={[styles.versionAction, quiet && styles.versionActionQuiet]} onPress={onPress}>
+    <Pressable accessibilityRole="button" testID={`debug-action-${label}`} style={[styles.versionAction, quiet && styles.versionActionQuiet]} onPress={onPress}>
       <SoftIcon name={icon} size={18} color={quiet ? experienceColors.ink : experienceColors.activeText} />
       <Text style={[styles.versionActionText, quiet && styles.versionActionTextQuiet]}>{label}</Text>
     </Pressable>
